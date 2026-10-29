@@ -1,6 +1,7 @@
 package com.example.SpringSecurity;
 
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.Customizer;
@@ -11,12 +12,18 @@ import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.provisioning.InMemoryUserDetailsManager;
+import org.springframework.security.provisioning.JdbcUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
+
+import javax.sql.DataSource;
 
 @Configuration
 @EnableWebSecurity
 @EnableMethodSecurity
 public class SecurityConfig {
+
+    @Autowired
+    DataSource dataSource;
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http){
@@ -34,7 +41,13 @@ public class SecurityConfig {
         UserDetails user2 = User.withUsername("user2").password("{noop}password2").roles("USER").build();
         UserDetails admin = User.withUsername("admin").password("{noop}admin").roles("ADMIN").build();
 
-        return new InMemoryUserDetailsManager(user1,user2,admin);
+//        return new InMemoryUserDetailsManager(user1,user2,admin);
+         JdbcUserDetailsManager jdbcUserDetailsManager = new JdbcUserDetailsManager(dataSource);
+         jdbcUserDetailsManager.createUser(user1);
+         jdbcUserDetailsManager.createUser(user2);
+         jdbcUserDetailsManager.createUser(admin);
+
+        return jdbcUserDetailsManager;
     }
 //    UserDetails;
 }
