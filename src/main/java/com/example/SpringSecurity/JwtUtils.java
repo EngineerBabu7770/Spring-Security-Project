@@ -3,8 +3,10 @@ package com.example.SpringSecurity;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.stereotype.Component;
 
+import javax.crypto.SecretKey;
 import java.security.Key;
 import java.util.Date;
 
@@ -15,8 +17,14 @@ public class JwtUtils {
     private String jwtSecret = "nbag7ya9uwesjjjjj=skdjosidusd89y87whjsdkbsdjhbds78e7e77e=ekeke";
     private int jwtExpirationMs = 172800000;
 
-    public String getJwtFromHeader(){
-        return "";
+    public String getJwtFromHeader(HttpServletRequest request){
+        String bearerToken = request.getHeader("Authorization");
+
+        if(bearerToken != null && bearerToken.startsWith("Bearer")){
+            return  bearerToken.substring(7);
+        }
+
+        return null;
     }
 
     public String generateToFromUsername(String userName){
@@ -29,7 +37,13 @@ public class JwtUtils {
                 .compact();
     }
 
-    public boolean validateJwtToken(){
+    public boolean validateJwtToken(String jwtToken){
+        try{
+            Jwts.parser().verifyWith((SecretKey) key()).build().parseSignedClaims(jwtToken);
+
+        } catch (Exception e) {
+           e.printStackTrace();
+        }
         return true;
     }
 
@@ -38,4 +52,7 @@ public class JwtUtils {
     }
 
 
+    public String getUsernameFromToken(String jwt) {
+        return Jwts.parser().verifyWith((SecretKey) key()).build().parseSignedClaims(jwt).getPayload().getSubject();
+    }
 }
